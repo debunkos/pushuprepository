@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Pushup</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#0f1115;--mu:#6b7280;--ln:#e4e7ec;--ac:#0b9f79;--acx:#fff;--bad:#e5484d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d10;--card:#14171c;--tx:#f3f4f6;--mu:#9aa3af;--ln:#232830;--ac:#2dd4a7;--acx:#04120d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d10;--card:#14171c;--tx:#f3f4f6;--mu:#9aa3af;--ln:#232830;--ac:#2dd4a7;--acx:#04120d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px 16px 96px}
+.tab{display:none}.tab.on{display:block}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0}
+h2{font-size:17px;margin:22px 0 6px}
+.pill{font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--ln)}
+.mu{color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px;margin-bottom:12px}
+.seg{display:flex;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg.lock{opacity:.5;pointer-events:none}
+.seg button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-weight:600;padding:10px;border-radius:10px}
+.seg button.on{background:var(--ac);color:var(--acx)}
+.count{text-align:center;padding:30px 10px;user-select:none;touch-action:manipulation}
+.count.tap{border:2px dashed var(--ac);min-height:240px;display:flex;flex-direction:column;justify-content:center}
+#reps{font-size:110px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pop #reps{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.08);color:var(--ac)}}
+.row{display:flex;gap:12px;align-items:center}
+#vid{width:96px;height:72px;object-fit:cover;border-radius:12px;background:#000;transform:scaleX(-1)}
+#gr{flex:1;height:72px;width:100%;min-width:0;border-radius:12px;background:var(--bg)}
+label.sl{display:block;margin-top:14px;font-size:14px;color:var(--mu)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.stats span{font-size:12px;color:var(--mu)}
+.btn{width:100%;border:0;border-radius:18px;padding:17px;font:inherit;font-weight:700;font-size:18px;background:var(--ac);color:var(--acx);margin-bottom:10px}
+.btn.stop{background:var(--bad);color:#fff}.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--ln);font-size:15px;padding:13px;font-weight:600}
+.btn:disabled{opacity:.5}
+.item{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--ln)}.item:last-child{border:0}
+.item b{font-size:20px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--ln)}
+nav button{flex:1;max-width:170px;border:0;background:none;color:var(--mu);font:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:12px}
+nav button.on{color:var(--ac);background:var(--bg)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.gate>div{max-width:520px;margin:0 auto}
+.warn{border-left:4px solid var(--bad);padding-left:12px}
+.disc{font-size:14px}.disc li{margin-bottom:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:14px;display:none;max-width:488px;margin:0 auto}
+[hidden]{display:none!important}
+.bar{position:relative;height:36px;border-radius:18px;background:var(--bg);border:1px solid var(--ln);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--ln),var(--ac));transition:width .06s linear}
+.bar.dn{border-color:var(--ac)}.bar.dn .fill{background:var(--ac)}
+.mk{position:absolute;top:0;bottom:0;width:2px;background:var(--tx);opacity:.4}
+.barl{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin:6px 2px 14px}.barl b{color:var(--tx)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.set:last-child{border:0}.set>div{flex:1}.set small{display:block;color:var(--mu);font-size:13px}
+.set input[type=range]{flex:1.1;min-width:110px}.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--ac)}
+.val{min-width:52px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+select,input[type=search]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px}
+input[type=search]{width:100%;margin-bottom:8px}
+.dev{padding:10px 0;border-bottom:1px solid var(--ln)}.dev:last-child{border:0}
+.dev b{font-size:15px}.dev span{font-size:12px;color:var(--mu);margin-left:6px}.dev p{margin:3px 0 0;font-size:13px;color:var(--mu)}
+nav button{font-size:12px;padding:8px 2px}
+input[type=number]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%}
+.chip{border:1px solid var(--ln);background:var(--bg);color:var(--ac);border-radius:99px;font:inherit;font-size:13px;font-weight:600;padding:4px 12px;margin-top:6px}
+.ex{padding:10px 0;border-bottom:1px dashed var(--ln)}.ex:last-child{border:0}
+details summary{font-weight:600;margin-top:10px;color:var(--ac)}
+.card.lock{opacity:.5;pointer-events:none}
+#camBox.lit{--bg:#eef0f3;--ln:#d5d9e0;--mu:#555;--tx:#111;--ac:#0b9f79;background:#fff;border-color:#fff}
+textarea{font:12px/1.4 ui-monospace,monospace;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;width:100%;margin:10px 0}
+input[type=text]{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px;width:150px}
+.set input[type=number]{width:110px;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate" hidden><div>
+  <h1>Wichtiger Hinweis</h1>
+  <p class="warn"><b>Bitte lies den Haftungsausschluss vollständig.</b> Die Nutzung dieser App ist nur nach Zustimmung möglich.</p>
+  <ul class="disc" id="discA"></ul>
+  <label class="row" style="margin:16px 0"><input type="checkbox" id="ack" style="width:24px;height:24px;accent-color:var(--ac)"><span>Ich habe den Haftungsausschluss gelesen, verstanden und akzeptiere ihn. Ich nutze die App auf eigene Gefahr.</span></label>
+  <button class="btn" id="ackBtn" disabled>Weiter</button>
+</div></div>
+
+<main>
+<section class="tab on" id="t-train">
+  <header><h1>Pushup</h1><span class="pill" id="hrPill">♥ –</span></header>
+  <div class="seg" id="tmSeg"><button data-tm="free">Freies Training</button><button data-tm="plan">Nach Plan</button></div>
+  <div class="card" id="planBox" hidden>
+    <div class="set" style="padding-top:0"><div>Einheit<small id="planSum"></small></div><select id="daySel"></select></div>
+    <div class="mu" id="stepList" style="margin-top:8px"></div>
+  </div>
+  <div class="seg" id="modeSeg"><button data-m="cam">Kamera</button><button data-m="touch">Nase / Touch</button><button data-m="audio">Stimme</button></div>
+  <div class="card count" id="pad"><div id="reps">0</div><div class="mu" id="sub">Bereit</div></div>
+  <div class="card" id="camBox">
+    <div class="bar" id="bar"><div class="fill" id="fill"></div><span class="mk" id="mkU"></span><span class="mk" id="mkD"></span></div>
+    <div class="barl"><span>Oben</span><b id="near">Nähe 0 %</b><span>Display</span></div>
+    <p class="mu" id="lightTxt" style="margin:-6px 2px 12px"></p>
+    <div class="row"><video id="vid" playsinline muted></video><canvas id="gr" width="400" height="144"></canvas></div>
+    <p class="mu" style="margin:10px 0 0">Handy mit der Frontkamera nach oben direkt unter den Kopf legen. Der Balken zeigt, wie nah dein Kopf dem Display ist. Die Linien markieren, ab wann „unten“ und „oben“ gilt. Empfindlichkeit und Tiefe stellst du unter Einstellungen ein.</p>
+  </div>
+  <div class="card" id="audBox" hidden>
+    <div class="bar" id="aBar"><div class="fill" id="aFill"></div><span class="mk" id="aMk" style="left:50%"></span></div>
+    <div class="barl"><span>Leise</span><b id="aTxt">Warte auf Laut</b><span>Laut</span></div>
+    <p class="mu" style="margin:0">Sprich bei jeder Wiederholung einen kurzen Laut, z. B. „äh“, „a“, „e“, „i“, „o“ oder „u“. Die App zählt jeden Laut, unterscheidet die Vokale aber nicht. Während des Satzes gibt sie keine Töne oder Sprache aus, damit sie sich nicht selbst zählt. Der Stimmfilter unterdrückt Klatschen und Rauschen. Sprich nah am Handy.</p>
+  </div>
+  <div class="stats"><div><b id="tm">0:00</b><span>Zeit</span></div><div><b id="hr">–</b><span id="hrz">Puls</span></div><div><b id="hrAvg">–</b><span>Ø Puls</span></div></div>
+  <div class="mu" id="dayProg" style="text-align:center;margin:-2px 0 12px"></div>
+  <button class="btn" id="go">Start</button>
+  <button class="btn ghost" id="fin" hidden>Training beenden</button>
+  <button class="btn ghost" id="hrBtn">Pulssensor verbinden</button>
+  <button class="btn ghost" id="rst">Zurücksetzen</button>
+</section>
+
+<section class="tab" id="t-plan">
+  <header><h1>Plan</h1><span class="pill" id="planMax">Max: –</span></header>
+  <div class="card">
+    <h2 style="margin-top:0">Dein Maximum</h2>
+    <p class="mu">Der Plan richtet sich nach deiner maximalen Zahl sauberer Liegestütze am Stück. Gib sie ein oder ermittle sie mit dem Max-Test. Ohne Angabe nutzt die App Richtwerte für das gewählte Niveau.</p>
+    <div class="row"><input type="number" id="maxIn" min="0" max="300" inputmode="numeric" placeholder="Max. Wiederholungen"><button class="btn ghost" id="maxSave" style="margin:0;width:auto;padding:12px 18px">Speichern</button></div>
+    <button class="btn ghost" id="maxTest" style="margin:10px 0 0">Max-Test mit der App starten</button>
+    <details><summary>Max-Test: so geht es richtig</summary>
+      <p class="mu">Ausgeruht und nach dem Aufwärmen testen, nicht nach einem harten Trainingstag. Körper von Kopf bis Ferse gerade, Ellenbogen etwa 45° zum Rumpf, Brust fast bis zum Boden, Arme oben ganz strecken. Gleichmäßiges Tempo ohne Pausen. Beenden, sobald die Technik bricht (Durchhängen, halbe Wiederholungen). Nur ein Versuch, höchstens alle 4 bis 6 Wochen. Bei Schmerzen sofort abbrechen.</p></details>
+  </div>
+  <div class="card" id="bodyBox">
+    <h2 style="margin-top:0">Persönliche Angaben</h2>
+    <p class="mu">Optional, bleibt auf deinem Gerät. Der BMI wird automatisch berechnet. Ohne Max-Test passt der Plan seine Richtwerte an Geschlecht und BMI an.</p>
+    <div class="set"><div>Geschlecht</div><select id="bSex"><option value="">keine Angabe</option><option value="m">männlich</option><option value="w">weiblich</option><option value="d">divers</option></select></div>
+    <div class="set"><div>Größe (cm)</div><input type="number" id="bH" inputmode="decimal" min="100" max="250"></div>
+    <div class="set"><div>Gewicht (kg)</div><input type="number" id="bW" inputmode="decimal" min="30" max="300"></div>
+    <div class="set"><div>Brustumfang (cm)</div><input type="number" id="bC" inputmode="decimal"></div>
+    <div class="set"><div>Oberarmumfang (cm)</div><input type="number" id="bA" inputmode="decimal"></div>
+    <div class="set"><div>Taillenumfang (cm)</div><input type="number" id="bT" inputmode="decimal"></div>
+    <div id="bOut" class="mu"></div>
+    <button class="btn ghost" id="bSave" style="margin:10px 0 0">Speichern</button>
+  </div>
+  <div class="card">
+    <div class="set"><div>Niveau<small id="lvlHint"></small></div><select id="lvl"><option value="auto">Automatisch</option><option value="beg">Anfänger</option><option value="trn">Trainiert</option><option value="spo">Sportler</option><option value="pro">Profi</option></select></div>
+    <div class="seg" id="wkSeg" style="margin:10px 0 0"></div>
+  </div>
+  <div id="planOut"></div>
+  <div class="card"><h2 style="margin-top:0">Sportwissenschaftliche Grundlagen</h2>
+    <ul class="disc mu" style="padding-left:18px;margin:0">
+      <li><b>Niveau-Orientierung (Maximum):</b> Anfänger bis 9, Trainiert 10 bis 24, Sportler 25 bis 44, Profi ab 45 Wiederholungen. Nur grobe Richtwerte, abhängig von Alter, Geschlecht und Körpergewicht.</li>
+      <li><b>Progressive Überlastung:</b> Volumen und Intensität werden über die Wochen schrittweise gesteigert (Prinzip aus dem ACSM-Positionspapier zu Progressionsmodellen im Krafttraining).</li>
+      <li><b>Periodisierung:</b> 3 Wochen Aufbau, 1 Woche Entlastung (Deload) mit weniger Volumen bei gleicher Technik. Danach neuer Max-Test und neuer Zyklus.</li>
+      <li><b>RIR (Wiederholungen in Reserve):</b> RIR 2 heißt, du hättest noch 2 saubere Wiederholungen geschafft. Das steuert die Belastung ohne Training bis zum Versagen (Skala nach Zourdos et al., 2016).</li>
+      <li><b>Erholung:</b> Mindestens 48 h zwischen fordernden Einheiten für die Brust-, Schulter- und Armmuskulatur, ausreichend Schlaf und Eiweiß.</li>
+      <li><b>Aufwärmen (5 bis 10 min):</b> Schulterkreisen, Schulterblatt-Liegestütze, 1 bis 2 leichte Sätze.</li>
+      <li><b>Ausgleich:</b> Zugübungen (Rudern, Klimmzüge, Face Pulls) mindestens im Verhältnis 1:1 zum Drücken sowie Rumpf- und Schulterblattstabilität schützen die Schultern.</li>
+      <li><b>Hinweis:</b> Der Plan ist eine allgemeine Orientierung und keine individuelle Trainingsberatung. Explosive Varianten nur mit belastbaren Handgelenken und Schultern. Der Haftungsausschluss im Info-Tab gilt uneingeschränkt.</li>
+    </ul></div>
+</section>
+
+<section class="tab" id="t-hist">
+  <header><h1>Verlauf</h1><span class="pill" id="total">0 gesamt</span></header>
+  <div class="card" id="badgeBox"></div>
+  <div class="card" id="histList"></div>
+  <button class="btn ghost" id="clr">Verlauf löschen</button>
+</section>
+
+<section class="tab" id="t-set">
+  <header><h1>Einstellungen</h1></header>
+  <div class="card" id="setList"></div>
+  <div class="card"><h2 style="margin-top:0">Pulssensoren: Gerätedatenbank</h2>
+    <p class="mu">Antippen von „Pulssensor verbinden“ im Training startet die Suche. Hier siehst du bekannte Geräte und wie du die Übertragung aktivierst. Angaben ohne Gewähr, Funktion je nach Modell und Firmware verschieden.</p>
+    <input type="search" id="devQ" placeholder="Gerät oder Marke suchen …"><div id="devList"></div></div>
+  <div class="card"><h2 style="margin-top:0">Backup und Import</h2>
+    <p class="mu">Sichert Verlauf, Einstellungen, Plan-Fortschritt und Auszeichnungen als Text. Bewahre ihn z. B. in einer Notiz auf. Ein Import überschreibt die aktuellen Daten. Den Haftungsausschluss musst du auf jedem Gerät neu bestätigen.</p>
+    <button class="btn ghost" id="bkExp">Backup erstellen und kopieren</button>
+    <textarea id="bkTxt" rows="4" placeholder="Backup-Text hier anzeigen oder zum Import einfügen …"></textarea>
+    <button class="btn ghost" id="bkImp">Aus Text importieren</button>
+    <label class="btn ghost" style="display:block;text-align:center;margin:0">Backup-Datei wählen<input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden></label>
+  </div>
+</section>
+
+<section class="tab" id="t-info">
+  <header><h1>Info</h1></header>
+  <div class="card">
+    <h2 style="margin-top:0">So funktioniert es</h2>
+    <p class="mu"><b>Ablauf:</b> Modus wählen, „Start“ tippen und in Position gehen. Nach dem Start-Timer (einstellbar, Standard 10 s) beginnt die Zählung.</p>
+    <p class="mu"><b>Kamera:</b> Die App misst aus dem Kamerabild, wie stark sich Kopf bzw. Gesicht annähern (Vergrößerung, unabhängig von seitlichem Wackeln und Helligkeit). Daraus entsteht der Nähe-Balken. Eine Wiederholung zählt erst, wenn der Kopf die „unten“-Linie erreicht hat und danach wieder über die „oben“-Linie zurückkehrt. Doppelzählungen vermeiden Hysterese, eine Mindestdauer pro Wiederholung (0,65 s) und eine Prüfung der Bewegungsgröße gegen deine letzten Wiederholungen. Alles wird nur live im Gerät berechnet.</p>
+    <p class="mu"><b>Nase / Touch:</b> Jede Berührung zählt eine Wiederholung (0,4 s Sperrzeit). Ob die Nase das Display auslöst, hängt vom Gerät ab.</p>
+    <p class="mu"><b>Stimme:</b> Das Mikrofon zählt jeden kurzen Laut (äh, a, e, i, o, u) als Wiederholung, mit automatischer Anpassung an den Umgebungslärm. Vokale werden nicht unterschieden.</p>
+    <p class="mu"><b>Puls:</b> Bluetooth-LE-Sensoren mit Standard-Herzfrequenzprofil (Brustgurte, Armbänder, Uhren mit Übertragungsfunktion). Bei Huawei-Uhren hängt die Funktion von Modell und Firmware ab. Benötigt Chrome oder Edge auf Android oder Desktop, Safari auf dem iPhone unterstützt Web Bluetooth nicht.</p>
+    <p class="mu"><b>Extras:</b> Planmodus mit Pausen-Timer und Ansage, Motivations-Feedback (regelbasiert, aus deinem Tempo und Verlauf), Tagesziel mit eigener Belohnung, Auszeichnungen, Backup und Import, Trainingsplan mit Max-Test, Ziel mit Ansage, Zahlen laut ansagen, Pulszonen, Rekord im Verlauf, automatisches Wiederverbinden des Pulssensors, Hell/Dunkel-Design.</p>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Haftungsausschluss</h2><ul class="disc" id="discB" style="padding-left:18px;margin:0"></ul></div>
+  <div class="card"><h2 style="margin-top:0">Module</h2><div id="modList"></div></div>
+  <p class="mu" style="text-align:center">Pushup · Version 1.4</p>
+</section>
+</main>
+
+<div class="gate" id="blePick" hidden><div>
+  <h1>Pulssensor wählen</h1>
+  <p class="mu" id="bleSt">Suche …</p>
+  <div class="card" id="bleList"></div>
+  <button class="btn ghost" id="bleX">Schließen</button>
+</div></div>
+<nav><button data-t="train" class="on">Training</button><button data-t="plan">Plan</button><button data-t="hist">Verlauf</button><button data-t="set">Optionen</button><button data-t="info">Info</button></nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- Kern: Event-Bus, Speicher, Modul-Registry ---------- */
+const Bus=(()=>{const h={};return{on:(e,f)=>(h[e]=h[e]||[]).push(f),emit:(e,d)=>(h[e]||[]).forEach(f=>f(d))}})();
+const Store={get(k,d){try{const v=localStorage.getItem("pu_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pu_"+k,JSON.stringify(v))}catch(e){}}};
+const App={mode:"cam",state:"idle",run:0,running:false,reps:0,t0:0,hr:[],cur:null,counters:{}};
+const Cfg={def:{},get(k){return Store.get("cfg_"+k,this.def[k])},set(k,v){Store.set("cfg_"+k,v)}};
+const Settings={items:[],add(i){Cfg.def[i.k]=i.def;this.items.push(i)},
+  render(){const box=$("#setList");box.innerHTML="";this.items.forEach(i=>{
+    const r=document.createElement("div");r.className="set";r.innerHTML="<div>"+i.label+(i.hint?"<small>"+i.hint+"</small>":"")+"</div>";let el,vl;
+    if(i.type==="text"){el=document.createElement("input");el.type="text";el.value=Cfg.get(i.k);el.placeholder=i.ph||"";el.oninput=()=>Cfg.set(i.k,el.value)}else if(i.type==="check"){el=document.createElement("input");el.type="checkbox";el.checked=Cfg.get(i.k);el.onchange=()=>Cfg.set(i.k,el.checked)}
+    else if(i.type==="select"){el=document.createElement("select");el.innerHTML=i.opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");el.value=Cfg.get(i.k);el.onchange=()=>{Cfg.set(i.k,el.value);i.on&&i.on()}}
+    else{el=document.createElement("input");el.type="range";el.min=i.min;el.max=i.max;el.step=i.step||1;el.value=Cfg.get(i.k);vl=document.createElement("span");vl.className="val";const u=()=>vl.textContent=el.value+(i.unit||"");u();el.oninput=()=>{Cfg.set(i.k,+el.value);u()}}
+    r.appendChild(el);vl&&r.appendChild(vl);box.appendChild(r)})}};
+function applyTheme(){const t=Cfg.get("theme");t==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",t)}
+[{k:"cd",type:"range",label:"Start-Timer",hint:"Zeit zum Hinlegen, bis die Zählung beginnt",min:0,max:60,def:10,unit:" s"},
+ {k:"sens",type:"range",label:"Kamera-Empfindlichkeit",hint:"Höher = reagiert auf kleinere Kopfbewegungen",min:1,max:10,def:5},
+ {k:"depth",type:"range",label:"Kamera-Tiefe",hint:"Wie nah der Kopf dem Display kommen muss",min:55,max:80,step:5,def:65,unit:" %"},
+ {k:"goal",type:"range",label:"Ziel (0 = aus)",min:0,max:100,step:5,def:0},
+ {k:"snd",type:"check",label:"Töne",def:true},
+ {k:"speak",type:"check",label:"Wiederholungen ansagen",hint:"Zahl und Ziel per Sprachausgabe",def:false},
+ {k:"vib",type:"check",label:"Vibration",def:true},
+ {k:"maxhr",type:"range",label:"Maximalpuls",hint:"Für die Pulszonen Z1 bis Z5",min:120,max:220,def:190,unit:" bpm"},
+ {k:"allbt",type:"check",label:"Alle Bluetooth-Geräte anzeigen",hint:"Falls dein Sensor in der Liste fehlt",def:false},
+ {k:"theme",type:"select",label:"Design",opts:[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]],def:"auto",on:()=>applyTheme()}].forEach(i=>Settings.add(i));
+[{k:"auto",type:"check",label:"Satz automatisch beenden",hint:"Im Planmodus, sobald das Ziel erreicht ist",def:true},
+ {k:"warn",type:"range",label:"Ansage vor Pausenende",hint:"Sekunden vor Ende der Pause, 0 = aus",min:0,max:20,def:5,unit:" s"},
+ {k:"coach",type:"check",label:"Motivations-Feedback",hint:"Regelbasiert aus Tempo und Verlauf",def:true},
+ {k:"cvoice",type:"check",label:"Feedback per Sprache",def:true},
+ {k:"day",type:"range",label:"Tagesziel (Wdh. gesamt)",hint:"0 = aus",min:0,max:500,step:10,def:0},
+ {k:"reward",type:"text",label:"Meine Belohnung",hint:"Wird beim Tagesziel angezeigt",def:"",ph:"z. B. Eis essen"},
+ {k:"lit",type:"check",label:"Display als Zusatzlicht",hint:"Weiße Fläche bei Dunkelheit für die Kamera",def:true}].forEach(i=>Settings.add(i));
+[{k:"asens",type:"range",label:"Stimm-Empfindlichkeit",hint:"Höher = reagiert auf leisere Laute",min:1,max:10,def:5},
+ {k:"avoice",type:"check",label:"Stimmfilter",hint:"Klatschen und Rauschen nicht zählen",def:true},
+ {k:"vcoach",type:"select",label:"Sprach-Coach",hint:"Gesprochene Anweisungen und Technik-Tipps",opts:[["off","Aus"],["sparse","Sparsam"],["active","Aktiv"]],def:"off"},
+ {k:"vstyle",type:"select",label:"Coach-Stil",opts:[["calm","Ruhig"],["mot","Motivierend"],["strict","Streng"]],def:"mot"}].forEach(i=>Settings.add(i));
+applyTheme();
+const Modules={list:[],register(m){this.list.push(m);if(m.kind==="counter")App.counters[m.id]=m;try{m.init&&m.init()}catch(e){console.error(e)}}};
+let ac,tt;
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",5000)}
+function beep(f=880,d=.08){if(!Cfg.get("snd")||(App.mode==="audio"&&App.running))return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.1;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function speak(t,f){if((!f&&!Cfg.get("speak"))||!window.speechSynthesis||(App.mode==="audio"&&App.running))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";speechSynthesis.speak(u)}catch(e){}}
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+/* ---------- Haftungsausschluss ---------- */
+const DISC=[
+"<b>Keine medizinische Beratung.</b> Diese App ersetzt keine ärztliche Untersuchung, Diagnose oder Beratung. Lass vor Beginn von Krafttraining ärztlich abklären, ob du dafür gesundheitlich geeignet bist, insbesondere bei Herz-Kreislauf-, Gelenk-, Wirbelsäulen-, Augen- oder Atemwegsproblemen, Bluthochdruck, Schwangerschaft oder Medikamenteneinnahme.",
+"<b>Erhebliche Verletzungsgefahr.</b> Bei diesem Aufbau befindet sich dein Gesicht unmittelbar über einem harten Gegenstand. Ein Abrutschen, Einknicken, Schwindel oder Kraftverlust kann zu schweren Verletzungen an Nase, Gesicht, Zähnen, Augen, Handgelenken und Schultern sowie zur Zerstörung des Geräts führen. Nutze nur einen ebenen, rutschfesten, freien Untergrund und halte stets ausreichend Abstand zum Gerät.",
+"<b>Abbruch bei Beschwerden.</b> Beende das Training sofort bei Schmerzen, Schwindel, Übelkeit, Atemnot, Brustenge, Sehstörungen oder Unwohlsein und suche bei Bedarf ärztliche Hilfe. Bei Notfällen wähle den Notruf 112.",
+"<b>Keine zuverlässigen Messwerte.</b> Wiederholungszählung und Pulsanzeige können falsch, unvollständig oder verzögert sein. Die App ist kein Medizinprodukt und darf nicht zur Diagnose, Überwachung, Therapie oder Leistungsbewertung mit Folgen herangezogen werden. Verlasse dich nie allein auf die angezeigten Werte, besonders nicht beim Puls.",
+"<b>Eigenverantwortung.</b> Du nutzt die App vollständig auf eigene Gefahr und trägst die Verantwortung für Übungsausführung, Belastung, Umgebung, Geräte und Sensoren. Minderjährige dürfen die App nur unter Aufsicht Erziehungsberechtigter nutzen.",
+"<b>Haftungsausschluss.</b> Soweit gesetzlich zulässig, ist jede Haftung des Anbieters für Schäden jeder Art ausgeschlossen, die aus der Nutzung oder Nichtnutzbarkeit der App entstehen (z. B. Personen-, Sach- oder Datenschäden). Unberührt bleibt die zwingende gesetzliche Haftung, etwa bei Vorsatz oder grober Fahrlässigkeit sowie bei der Verletzung von Leben, Körper oder Gesundheit. Die App wird ohne jede Gewähr bereitgestellt.",
+"<b>Kamera und Daten.</b> Kamerabilder und Mikrofonton werden nur live auf deinem Gerät ausgewertet und weder gespeichert noch übertragen. Dein Verlauf liegt ausschließlich lokal in deinem Browser und geht verloren, wenn du die Browserdaten löschst. Puls- und Körperdaten werden nur lokal verarbeitet. BMI und Richtwerte sind keine medizinische Bewertung."
+];
+$("#discA").innerHTML=$("#discB").innerHTML=DISC.map(t=>"<li>"+t+"</li>").join("");
+if(!Store.get("ack1",false))$("#gate").hidden=false;
+$("#ack").onchange=e=>$("#ackBtn").disabled=!e.target.checked;
+$("#ackBtn").onclick=()=>{Store.set("ack1",true);$("#gate").hidden=true};
+
+/* ---------- Training: Modi, Timer, Plan-Ablauf ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PM=()=>Modules.list.find(m=>m.id==="plan");
+const secs=p=>{const m=String(p).match(/(\d+)(?:–(\d+))?\s*(s|min)/);if(!m)return 45;return Math.round((+m[1]+(m[2]?+m[2]:+m[1]))/2)*(m[3]==="min"?60:1)};
+Object.assign(App,{tm:Store.get("tm","free"),steps:[],pi:0,tot:0,setlog:[],rid:0});
+function setMode(m){App.mode=m;Store.set("mode",m);$$("#modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.m===m));$("#camBox").hidden=m!=="cam";$("#audBox").hidden=m!=="audio";$("#pad").classList.toggle("tap",m==="touch")}
+$$("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));setMode(Store.get("mode","cam"));
+const lbl=s=>s.t+" · Satz "+s.i+"/"+s.n+(s.goal?" · Ziel "+s.goal:"");
+const hint=()=>{if(App.test)return"Max-Test: so viele saubere Wdh. wie möglich";const s=App.tm==="plan"&&App.steps[App.pi];if(s)return lbl(s);const g=Cfg.get("goal");return g?"Ziel: "+g:App.mode==="cam"?"Zählt …":App.mode==="audio"?"Sprich bei jeder Wiederholung einen Laut":"Tippe mit der Nase aufs Display"};
+function setTM(m){App.tm=m;Store.set("tm",m);$$("#tmSeg button").forEach(b=>b.classList.toggle("on",b.dataset.tm===m));$("#planBox").hidden=m!=="plan";if(m==="plan")fillDays();if(App.state==="idle")$("#sub").textContent=m==="plan"&&App.steps[0]?"Bereit · "+lbl(App.steps[0]):"Bereit"}
+$$("#tmSeg button").forEach(b=>b.onclick=()=>setTM(b.dataset.tm));
+function fillDays(){const pm=PM();if(!pm||!pm.cur)return;const{P}=pm.cur(),sel=$("#daySel");sel.innerHTML=P.days.map((d,i)=>`<option value="${i}">${d.n}</option>`).join("");sel.value=Math.min(Store.get("plan_day",0),P.days.length-1);loadSteps()}
+function loadSteps(){const pm=PM();if(!pm||!pm.cur)return;App.steps=pm.steps();App.pi=0;const{P,w}=pm.cur(),g={};App.steps.forEach(x=>(g[x.t]=g[x.t]||[]).push(x));
+  $("#planSum").textContent=P.name+" · Woche "+(w+1)+" · "+App.steps.length+" Sätze";$("#stepList").innerHTML=Object.values(g).map(a=>a[0].t+": "+(a[0].n>1?a.length+" × ":"")+a[0].txt).join("<br>");
+  if(App.state==="idle"&&App.tm==="plan"&&App.steps[0])$("#sub").textContent="Bereit · "+lbl(App.steps[0])}
+$("#daySel").onchange=()=>{Store.set("plan_day",+$("#daySel").value);loadSteps()};
+Bus.on("planchange",()=>{if(App.tm==="plan"&&App.state==="idle")fillDays()});
+function ui(){const s=App.state,p=App.tm==="plan";$("#go").textContent={idle:"Start",count:"Abbrechen",run:p?"Satz fertig":"Stopp",rest:"Pause überspringen"}[s];
+  $("#go").classList.toggle("stop",s==="count"||(s==="run"&&!p));$("#fin").hidden=!(p&&(s==="run"||s==="rest"));
+  ["#modeSeg","#tmSeg","#planBox"].forEach(q=>$(q).classList.toggle("lock",s!=="idle"))}
+function dayProg(){const d=Cfg.get("day"),t0=new Date().setHours(0,0,0,0),tot=Store.get("hist",[]).filter(x=>x.d>=t0).reduce((a,x)=>a+x.reps,0)+(App.state!=="idle"?App.tot:0);
+  $("#dayProg").textContent=d?"Heute: "+tot+" / "+d+" Wdh.":(tot?"Heute: "+tot+" Wdh.":"");return tot}
+Bus.on("rep",()=>{if(!App.running)return;App.reps++;App.tot++;$("#reps").textContent=App.reps;
+  if(Cfg.get("vib")&&navigator.vibrate)navigator.vibrate(30);beep();speak(String(App.reps));
+  const s=App.tm==="plan"?App.steps[App.pi]:null,g=s?s.goal:Cfg.get("goal");
+  if(g&&App.reps===g&&!App.test)setTimeout(()=>beep(1200,.4),150);
+  if(s&&s.auto&&Cfg.get("auto")&&App.reps>=s.goal){const id=App.rid;setTimeout(()=>{if(App.state==="run"&&App.rid===id)endSet()},800)}
+  dayProg();const p=$("#pad");p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")});
+Bus.on("hr",b=>{$("#hr").textContent=b;$("#hrPill").textContent="♥ "+b;const q=b/Cfg.get("maxhr");$("#hrz").textContent="Puls · Z"+(q<.6?1:q<.7?2:q<.8?3:q<.9?4:5);
+  if(App.running){App.hr.push(b);$("#hrAvg").textContent=Math.round(App.hr.reduce((a,c)=>a+c,0)/App.hr.length)}});
+function beginSet(){App.rid++;const c=App.cur;c.begin&&c.begin();beep(1300,.3);Cfg.get("vib")&&navigator.vibrate&&navigator.vibrate(200);
+  Object.assign(App,{state:"run",running:true,reps:0});$("#reps").textContent=0;$("#sub").textContent=hint();ui();Bus.emit("setstart");
+  const s=App.tm==="plan"&&App.steps[App.pi];if(s)speak("Satz "+s.i+": "+(s.goal?s.goal+" Wiederholungen":s.txt))}
+async function start(){
+  if(App.tm==="plan"&&!App.steps.length){toast("Für den Planmodus fehlt eine Einheit. Prüfe den Tab Plan.");return}
+  try{ac=ac||new AudioContext()}catch(e){}
+  const c=App.counters[App.mode];$("#go").disabled=true;const ok=await c.start();$("#go").disabled=false;if(!ok)return;
+  const id=++App.run;Object.assign(App,{state:"count",cur:c,reps:0,tot:0,pi:0,setlog:[],hr:[],t0:0});$("#tm").textContent="0:00";$("#hrAvg").textContent="–";ui();
+  try{App.wl=await navigator.wakeLock.request("screen")}catch(e){}
+  for(let i=Cfg.get("cd");i>0&&App.run===id;i--){$("#reps").textContent=i;$("#sub").textContent=App.tm==="plan"?"Position einnehmen · "+lbl(App.steps[0]):"Geh in Position …";beep(i<=3?1000:600,.1);await sleep(1000)}
+  if(App.run!==id)return;
+  App.t0=Date.now();App.tick=setInterval(()=>$("#tm").textContent=fmt((Date.now()-App.t0)/1000),250);beginSet();
+}
+async function endSet(){
+  App.rid++;const rid=App.rid,st=App.steps[App.pi];App.running=false;App.setlog.push(App.reps);Bus.emit("setdone",{st,reps:App.reps});
+  if(App.pi>=App.steps.length-1){App.state="rest";stop(true,true);return}
+  App.pi++;const nx=App.steps[App.pi],w=Cfg.get("warn");App.state="rest";ui();beep(900,.15);Bus.emit("reststart",{nx});Cfg.get("vib")&&navigator.vibrate&&navigator.vibrate(120);
+  for(let r=st.rest;r>0&&App.state==="rest"&&App.rid===rid;r--){
+    $("#reps").textContent=fmt(r);$("#sub").textContent="Pause · als Nächstes: "+lbl(nx);
+    if(w>0&&r===w&&st.rest>w)speak("Noch "+w+" Sekunden. Gleich: "+(nx.goal?nx.goal+" Wiederholungen":"nächster Satz")+".",true);
+    if(r<=3)beep(1000,.1);await sleep(1000)}
+  if(App.state==="rest"&&App.rid===rid)beginSet();
+}
+function stop(save,complete){
+  if(App.state==="idle")return;
+  if(App.state==="run"&&App.tm==="plan"&&App.reps>0)App.setlog.push(App.reps);
+  const reps=App.tot,dur=Math.round((Date.now()-(App.t0||Date.now()))/1000),h=App.hr,sets=App.tm==="plan"?App.setlog:[App.tot],tst=App.test;
+  App.run++;App.rid++;App.state="idle";App.running=false;App.cur.stop();clearInterval(App.tick);try{App.wl&&App.wl.release()}catch(e){}
+  if(save&&reps>0)Bus.emit("session",{d:Date.now(),reps,dur,mode:App.mode,sets:sets.length,best:Math.max(0,...sets),plan:App.tm==="plan"||undefined,hrAvg:h.length?Math.round(h.reduce((a,c)=>a+c,0)/h.length):null,hrMax:h.length?Math.max(...h):null});
+  if(complete)Bus.emit("plandone");
+  App.test=false;if(tst&&save&&reps>0)Bus.emit("maxtest",reps);
+  App.t0=0;App.pi=0;ui();
+  if(save&&reps>0){$("#reps").textContent=reps;$("#sub").textContent="Fertig: "+reps+" Wiederholungen"+(sets.length>1?" in "+sets.length+" Sätzen":"")}else{$("#reps").textContent=0;$("#sub").textContent=hint()}
+  dayProg();
+}
+function reset(){
+  const b=$("#rst");
+  if((App.state!=="idle"||App.reps>0||App.pi>0)&&!b.dataset.s){b.dataset.s=1;b.textContent="Wirklich von vorn beginnen? Nochmal tippen";setTimeout(()=>{delete b.dataset.s;b.textContent="Zurücksetzen"},4000);return}
+  delete b.dataset.s;b.textContent="Zurücksetzen";stop(false);
+  Object.assign(App,{reps:0,tot:0,pi:0,setlog:[],test:false});$("#reps").textContent=0;$("#tm").textContent="0:00";$("#hrAvg").textContent="–";
+  if(App.tm==="plan")loadSteps();else $("#sub").textContent="Bereit";toast("Zurückgesetzt. Du startest wieder ganz von vorn.")}
+$("#go").onclick=()=>{const s=App.state;if(s==="idle")start();else if(s==="count")stop(false);else if(s==="run")App.tm==="plan"?endSet():stop(true);else if(s==="rest"){App.rid++;beginSet()}};
+$("#fin").onclick=()=>stop(true);$("#rst").onclick=reset;
+$$("nav button").forEach(b=>b.onclick=()=>{if(App.test&&App.state==="idle"&&b.dataset.t!=="train"){App.test=false;$("#sub").textContent="Bereit"}$$("nav button").forEach(x=>x.classList.toggle("on",x===b));$$(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t))});
+setTM(App.tm);ui();dayProg();
+
+/* ---------- Modul: Kamera-Zähler ---------- */
+Modules.register({id:"cam",kind:"counter",name:"Kamerazählung",desc:"Lichtrobuste Kopfnähe-Erkennung mit Hysterese und Zykluskontrolle",W:56,H:42,S:[.94,.97,.985,1,1.015,1.03,1.06],
+  async start(){
+    try{this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:320},height:{ideal:240}},audio:false})}
+    catch(e){toast("Kein Kamerazugriff. Bitte Berechtigung erlauben oder den Touch-Modus nutzen.");return false}
+    try{const tr=this.stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{},a={};
+      if(cp.exposureMode&&cp.exposureMode.includes("continuous"))a.exposureMode="continuous";
+      if(cp.whiteBalanceMode&&cp.whiteBalanceMode.includes("continuous"))a.whiteBalanceMode="continuous";
+      if(Object.keys(a).length)await tr.applyConstraints({advanced:[a]})}catch(e){}
+    const v=$("#vid");v.srcObject=this.stream;try{await v.play()}catch(e){}
+    this.cv=document.createElement("canvas");this.cv.width=this.W;this.cv.height=this.H;this.cx=this.cv.getContext("2d",{willReadFrequently:true});
+    this.prev=null;this.rprev=null;this.begin();this.timer=setInterval(()=>this.step(),50);return true;
+  },
+  begin(){Object.assign(this,{x:0,xs:0,win:[],st:"up",last:0,tDown:0,rmin:0,rmax:0,sw:[],pd:0,hist:[]})},
+  stop(){clearInterval(this.timer);this.stream&&this.stream.getTracks().forEach(t=>t.stop());$("#vid").srcObject=null;$("#fill").style.width="0";$("#bar").classList.remove("dn");$("#camBox").classList.remove("lit");$("#lightTxt").textContent=""},
+  gray(){const{W,H}=this;this.cx.drawImage($("#vid"),0,0,W,H);const d=this.cx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return g},
+  med(){const a=[...this.sw].sort((x,y)=>x-y);return a[a.length>>1]||0},
+  /* Beleuchtungsunabhängiges Merkmalsbild: Mittelwert/Streuung normalisiert + Hochpass, bei Dunkelheit zeitlich entrauscht */
+  feat(raw){
+    const{W,H}=this,n=W*H;let mean=0,sat=0;for(let i=0;i<n;i++){mean+=raw[i];if(raw[i]>245)sat++}mean/=n;
+    let g=raw;if(mean<50&&this.rprev){g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=.6*raw[i]+.4*this.rprev[i]}
+    this.rprev=raw;let sd=0;for(let i=0;i<n;i++){const v=g[i]-mean;sd+=v*v}sd=Math.sqrt(sd/n)||1;
+    const hp=new Float32Array(n);let hs=0;
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,m=(g[i-1]+g[i+1]+g[i-W]+g[i+W]+g[i-W-1]+g[i-W+1]+g[i+W-1]+g[i+W+1]+g[i])/9,v=g[i]-m;hp[i]=v;hs+=v*v}
+    hs=Math.sqrt(hs/n)||1;const f=new Float32Array(n);for(let i=0;i<n;i++)f[i]=(g[i]-mean)/sd+hp[i]/hs;
+    return{f,mean,q:hs/(mean+8),sat:sat/n};
+  },
+  step(){
+    const{W,H,S}=this,o=this.feat(this.gray()),g=o.f,mean=o.mean;
+    let st="gut",bad=false;if(mean<14){st="zu dunkel";bad=true}else if(mean<45)st="schwach";
+    if(o.sat>.35||mean>238){st="zu hell";bad=true}else if(o.q<.01&&!bad){st="kontrastarm";bad=true}
+    $("#lightTxt").textContent="Licht: "+st+(bad?". Bitte heller machen oder Position ändern.":"");
+    $("#camBox").classList.toggle("lit",!!Cfg.get("lit")&&mean<35);
+    if(this.prev){
+      const cx=W/2,cy=H/2,p=this.prev,n=S.length,A=new Float32Array(n*9);let bk=0,bs=1e18,s0=1e18;
+      for(let si=0;si<n;si++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const s=S[si];let sad=0;
+        for(let y=6;y<H-6;y++)for(let x=6;x<W-6;x++)sad+=Math.abs(g[y*W+x]-p[Math.round(cy+(y-cy)/s+dy)*W+Math.round(cx+(x-cx)/s+dx)]);
+        const k=si*9+(dy+1)*3+dx+1;A[k]=sad;if(s===1&&!dx&&!dy)s0=sad;if(sad<bs){bs=sad;bk=k}}
+      const bi=Math.floor(bk/9);let ls=Math.log(S[bi]);
+      if(bi>0&&bi<n-1){const y0=A[bk-9],y1=A[bk],y2=A[bk+9],x0=Math.log(S[bi-1]),x1=ls,x2=Math.log(S[bi+1]),den=(x1-x0)*(y1-y2)-(x1-x2)*(y1-y0);
+        if(den)ls=Math.min(x2,Math.max(x0,x1-.5*((x1-x0)**2*(y1-y2)-(x1-x2)**2*(y1-y0))/den))}
+      if(!bad&&bs<s0*(mean<45?.93:.96))this.x+=ls;
+      this.xs+=.5*(this.x-this.xs);const now=Date.now(),w=this.win;w.push([now,this.xs]);while(w[0][0]<now-15000)w.shift();
+      let lo=1e9,hi=-1e9;for(const q of w){if(q[1]<lo)lo=q[1];if(q[1]>hi)hi=q[1]}
+      const span=hi-lo,ms=.6-.05*Cfg.get("sens"),ok=span>=ms;
+      this.pd+=.6*((this.xs-lo)/Math.max(span,ms)-this.pd);const pv=Math.max(0,Math.min(1,this.pd));
+      const dn=Cfg.get("depth")/100,up=Math.min(.45,1-dn);
+      if(this.st==="up"){this.rmin=Math.min(this.rmin,this.xs);if(ok&&pv>=dn){this.st="down";this.tDown=now;this.rmax=this.xs}}
+      else{this.rmax=Math.max(this.rmax,this.xs);
+        if(pv<=up){this.st="up";const sw=this.rmax-this.rmin;
+          if(now-this.tDown>=150&&now-this.last>=650&&sw>=ms*.8&&(this.sw.length<3||sw>=this.med()*.5)){this.last=now;this.sw.push(sw);if(this.sw.length>8)this.sw.shift();Bus.emit("rep")}
+          this.rmin=this.xs}}
+      $("#fill").style.width=pv*100+"%";$("#bar").classList.toggle("dn",this.st==="down");$("#mkD").style.left=dn*100+"%";$("#mkU").style.left=up*100+"%";
+      $("#near").textContent="Nähe "+Math.round(pv*100)+" % · "+(this.st==="down"?"unten":"oben");
+      this.hist.push(pv);if(this.hist.length>120)this.hist.shift();this.draw(dn,up);
+    }
+    this.prev=g;
+  },
+  draw(dn,up){
+    const c=$("#gr"),q=c.getContext("2d"),w=c.width,h=c.height,Y=v=>h-6-v*(h-12),css=getComputedStyle($("#camBox"));
+    q.clearRect(0,0,w,h);q.strokeStyle=css.getPropertyValue("--mu");q.lineWidth=2;q.setLineDash([6,6]);
+    [dn,up].forEach(v=>{q.beginPath();q.moveTo(0,Y(v));q.lineTo(w,Y(v));q.stroke()});q.setLineDash([]);
+    q.strokeStyle=css.getPropertyValue("--ac");q.lineWidth=4;q.beginPath();this.hist.forEach((v,i)=>{i?q.lineTo(i/119*w,Y(v)):q.moveTo(0,Y(v))});q.stroke();
+  }
+});
+
+/* ---------- Modul: Nasen-/Touch-Zähler ---------- */
+Modules.register({id:"touch",kind:"counter",name:"Nasen-Touch",desc:"Zählt Berührungen des Displays",last:0,
+  init(){$("#pad").addEventListener("pointerdown",()=>{if(!App.running||App.mode!=="touch")return;const n=Date.now();if(n-this.last<400)return;this.last=n;Bus.emit("rep")})},
+  async start(){return true},stop(){}
+});
+
+/* ---------- Modul: Stimm-Zähler ---------- */
+Modules.register({id:"audio",kind:"counter",name:"Stimmzählung",desc:"Zählt Laute per Mikrofon, mit Rauschanpassung und Stimmfilter",
+  async start(){
+    try{this.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+    catch(e){toast("Kein Mikrofonzugriff. Bitte Berechtigung erlauben oder einen anderen Modus nutzen.");return false}
+    const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();try{await this.ctx.resume()}catch(e){}
+    this.an=this.ctx.createAnalyser();this.an.fftSize=1024;this.ctx.createMediaStreamSource(this.stream).connect(this.an);this.buf=new Float32Array(this.an.fftSize);
+    this.floor=.008;this.begin();this.timer=setInterval(()=>this.step(),30);return true;
+  },
+  begin(){Object.assign(this,{on:false,fired:false,last:0,t0:Date.now(),t1:0,vz:1})},
+  stop(){clearInterval(this.timer);this.stream&&this.stream.getTracks().forEach(t=>t.stop());try{this.ctx.close()}catch(e){}$("#aFill").style.width="0";$("#aBar").classList.remove("dn")},
+  step(){
+    this.an.getFloatTimeDomainData(this.buf);const b=this.buf,n=b.length;let s=0,z=0;
+    for(let i=0;i<n;i++){s+=b[i]*b[i];if(i&&(b[i]>0)!==(b[i-1]>0))z++}
+    const rms=Math.sqrt(s/n),zcr=z/n,now=Date.now();
+    if(!this.on)this.floor=Math.max(.002,this.floor*.97+Math.min(rms,this.floor*3+.002)*.03);
+    const thr=Math.max(.02,this.floor*(2+(10-Cfg.get("asens"))*.5));
+    if(!this.on&&rms>thr&&now-this.last>450&&now-this.t0>700){this.on=true;this.fired=false;this.t1=now;this.vz=1}
+    if(this.on){this.vz=Math.min(this.vz,zcr);
+      if(!this.fired&&now-this.t1>=60){this.fired=true;if(!Cfg.get("avoice")||this.vz<.25){this.last=now;Bus.emit("rep")}}
+      if(rms<thr*.5)this.on=false}
+    $("#aFill").style.width=Math.min(100,rms/(thr*2)*100)+"%";$("#aBar").classList.toggle("dn",this.on);
+    $("#aTxt").textContent=this.floor>.04?"Umgebung zu laut":this.on?"Laut erkannt":"Warte auf Laut";
+  }
+});
+
+/* ---------- Modul: Pulssensor (Bluetooth LE, Standardprofil 0x180D) ---------- */
+const HRDB=[
+ {b:"Polar H10, H9, OH1, Verity Sense",t:"Brustgurt / Armband",ns:["Polar","H10","H9"],how:"Standard-Bluetooth, funktioniert direkt. Gurt befeuchten, Polar-Apps schließen, da oft nur eine Verbindung möglich ist."},
+ {b:"Polar Uhren (Vantage, Grit X, Ignite, Pacer)",t:"Uhr",ns:[],how:"Funktion „Herzfrequenz teilen“ in den Uhr-Einstellungen aktivieren."},
+ {b:"Garmin HRM-Dual, HRM-Pro, HRM-Pro Plus, HRM-Run",t:"Brustgurt",ns:["HRM","Garmin"],how:"Bluetooth-Modus, Garmin-Apps ggf. schließen."},
+ {b:"Garmin Uhren (Forerunner, Fenix, Venu, Instinct, Vivoactive)",t:"Uhr",ns:["Forerunner","fenix","Venu","Instinct","vivo"],how:"In den Sensor-/Herzfrequenz-Einstellungen „Herzfrequenz übertragen“ aktivieren (Bezeichnung je Modell)."},
+ {b:"Wahoo TICKR, TICKR X, TICKR Fit",t:"Brustgurt / Armband",ns:["TICKR","Wahoo"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"COOSPO H6, H808S, H9Z, HW9",t:"Brustgurt / Armband",ns:["COOSPO","CooSpo","H6","H808"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"Magene H64, H303",t:"Brustgurt",ns:["Magene","H64","H303"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"Moofit",t:"Brustgurt / Armband",ns:["Moofit","MOOFIT"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"Suunto Smart Sensor / Belt",t:"Brustgurt",ns:["Suunto"],how:"Standard-Bluetooth. Suunto-Uhren: Übertragung je Modell prüfen."},
+ {b:"Scosche Rhythm+, Rhythm24",t:"Armband",ns:["Rhythm","Scosche"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"Decathlon / Geonaute Dual HR",t:"Brustgurt",ns:["Geonaute","Decathlon","Dual HR"],how:"Standard-Bluetooth, funktioniert direkt."},
+ {b:"Huawei Watch GT / Watch Fit / Band",t:"Uhr",ns:["HUAWEI","Huawei","HONOR","Honor"],how:"Nur mit aktivierter Herzfrequenz-Übertragung (Broadcast), die in den Uhr- oder Huawei-Health-Einstellungen liegt. Verfügbarkeit hängt von Modell und Firmware ab. Oft sendet die Uhr nur während eines gestarteten Workouts. Findest du die Funktion nicht, ist die Uhr für diese App nicht nutzbar."},
+ {b:"Amazfit / Zepp",t:"Uhr",ns:["Amazfit","Zepp"],how:"Je nach Modell Option zum Senden der Herzfrequenz in der Zepp-App oder auf der Uhr."},
+ {b:"Xiaomi / Redmi Smart Band",t:"Armband",ns:["Xiaomi","Redmi","Smart Band"],how:"Bei einigen Modellen in der Xiaomi-App aktivierbar, je nach Version."},
+ {b:"WHOOP 4.0",t:"Armband",ns:["WHOOP","Whoop"],how:"In der WHOOP-App die Herzfrequenz-Übertragung (HR Broadcast) aktivieren."},
+ {b:"COROS Uhren",t:"Uhr",ns:["COROS","Coros"],how:"HR-Übertragung in den Uhr-Einstellungen suchen, modellabhängig."},
+ {b:"Samsung Galaxy Watch",t:"Uhr",ns:["Galaxy","Samsung"],how:"Sendet nicht von sich aus, nur mit Zusatz-Apps, die die Herzfrequenz per Bluetooth anbieten."},
+ {b:"Apple Watch",t:"Uhr",ns:[],how:"Sendet nicht von sich aus. Nur mit Drittanbieter-Apps möglich, und iPhone-Browser unterstützen Web Bluetooth nicht."},
+ {b:"Fitbit",t:"Uhr / Armband",ns:[],how:"In der Regel nicht unterstützt (keine Standard-Übertragung)."},
+ {b:"Andere Geräte",t:"Allgemein",ns:[],how:"Alles mit Standard-Herzfrequenzprofil (Bluetooth LE, Service 0x180D) funktioniert. Sonst „Alle Bluetooth-Geräte anzeigen“ aktivieren."}];
+Modules.register({id:"hr",kind:"sensor",name:"Pulssensor (Bluetooth)",desc:"Gerätedatenbank, Wiederverbinden, Akkustand, Pulszonen",
+  init(){$("#hrBtn").onclick=()=>this.connect();
+    window.__hr=b=>Bus.emit("hr",b);
+    window.__bleDev=d=>{const e=document.createElement("div");e.className="item";e.innerHTML='<div><b style="font-size:15px"></b><div class="mu"></div></div>';e.querySelector("b").textContent=d.n;e.querySelector(".mu").textContent=d.a+" · "+d.r+" dBm";e.onclick=()=>{window.AndroidBLE.connect(d.a);$("#bleSt").textContent="Verbinde …"};$("#bleList").appendChild(e);$("#bleSt").textContent="Gerät antippen."};
+    window.__bleScanEnd=()=>{if(!$("#bleList").children.length)$("#bleSt").textContent="Nichts gefunden. Übertragung am Gerät aktivieren oder in den Optionen „Alle Bluetooth-Geräte anzeigen“ einschalten."};
+    window.__bleErr=m=>{toast(m);$("#bleSt").textContent=m};
+    window.__bleState=(st,n)=>{if(st==="connected"){$("#hrBtn").textContent="Verbunden: "+(n||"Sensor");$("#blePick").hidden=true}else{$("#hrBtn").textContent="Pulssensor verbinden";$("#hrPill").textContent="♥ –";$("#hr").textContent="–"}};
+    $("#bleX").onclick=()=>$("#blePick").hidden=true;$("#devQ").oninput=e=>this.db(e.target.value);this.db("")},
+  db(q){q=q.toLowerCase();$("#devList").innerHTML=HRDB.filter(d=>(d.b+d.t+d.how).toLowerCase().includes(q)).map(d=>`<div class="dev"><b>${d.b}</b><span>${d.t}</span><p>${d.how}</p></div>`).join("")||'<span class="mu">Nichts gefunden.</span>'},
+  native(){$("#blePick").hidden=false;$("#bleList").innerHTML="";$("#bleSt").textContent="Suche läuft … Sensor bzw. Uhr einschalten und Herzfrequenz-Übertragung aktivieren.";window.AndroidBLE.scan(!!Cfg.get("allbt"))},
+  async link(d){
+    const sv=await d.gatt.connect(),ch=await(await sv.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+    await ch.startNotifications();ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value;Bus.emit("hr",v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1))});
+    let bat="";try{bat=" · "+(await(await(await sv.getPrimaryService("battery_service")).getCharacteristic("battery_level")).readValue()).getUint8(0)+" %"}catch(e){}
+    $("#hrBtn").textContent="Verbunden: "+(d.name||"Sensor")+bat;
+  },
+  async connect(){
+    if(window.AndroidBLE){this.native();return}
+    if(!navigator.bluetooth){toast("Web Bluetooth wird hier nicht unterstützt. Nutze Chrome oder Edge auf Android bzw. Desktop.");return}
+    const names=[...new Set(HRDB.flatMap(d=>d.ns))],o=Cfg.get("allbt")?{acceptAllDevices:true}:{filters:[{services:["heart_rate"]},...names.map(n=>({namePrefix:n}))]};
+    o.optionalServices=["heart_rate","battery_service"];let d;
+    try{d=await navigator.bluetooth.requestDevice(o)}catch(e){if(e.name!=="NotFoundError")toast("Bluetooth-Auswahl nicht möglich: "+e.message);return}
+    d.addEventListener("gattserverdisconnected",async()=>{
+      $("#hrBtn").textContent="Getrennt, verbinde neu …";
+      for(let i=1;i<=5;i++){await sleep(2000*i);try{await this.link(d);return}catch(e){}}
+      $("#hrBtn").textContent="Pulssensor verbinden";$("#hrPill").textContent="♥ –";$("#hr").textContent="–"});
+    try{await this.link(d)}catch(e){toast("Dieses Gerät sendet keinen Standard-Puls. Aktiviere an Uhr/Gurt die Herzfrequenz-Übertragung (siehe Einstellungen).");$("#hrBtn").textContent="Pulssensor verbinden"}
+  }
+});
+
+/* ---------- Modul: Trainingsplan ---------- */
+const R=(M,p)=>Math.max(1,Math.round(M*p));
+const E=(t,s,r,p,i,o)=>Object.assign({t,s,r,p,i},o);
+function adj(x){const d=Store.get("body",{}),b=d.H&&d.W?d.W/((d.H/100)**2):0;let m=d.sex==="w"?.7:d.sex==="d"?.85:1;if(b>=30)m*=.7;else if(b&&b<18.5)m*=.9;return Math.max(3,Math.round(x*m))}
+const PLAN={
+ beg:{name:"Anfänger",freq:"3 Einheiten pro Woche (z. B. Mo/Mi/Fr)",def:6,days:[
+  {n:"Einheit A · Technik und Volumen",f:"Saubere Ausführung, moderates Volumen",ex:(M,w)=>[E(M<5?"Hände erhöht (Tisch oder Bank)":"Standard-Liegestütze",[4,4,5,3][w],R(M,[.5,.55,.6,.4][w]),"90 s","RIR 2–3")]},
+  {n:"Einheit B · Kontrolle",f:"Exzentrische Kraft und Rumpf",ex:(M,w)=>[E("Langsames Absenken",[3,4,4,2][w],"3–5","90 s","RIR 2",{note:"3 s kontrolliert absenken, Knie dürfen helfen"}),E("Unterarmstütz",[3,3,3,2][w],[20,25,30,20][w]+" s","45 s","sauber, Körper gerade")]},
+  {n:"Einheit C · Leiter",f:"Viele kurze, frische Sätze",ex:(M,w)=>[E("Wiederholungsleiter",[2,2,3,1][w],"1 bis "+Math.max(2,R(M,.3))+" und zurück","60 s zwischen den Runden","RIR 3")]}]},
+ trn:{name:"Trainiert",freq:"3 Einheiten pro Woche (z. B. Mo/Mi/Fr)",def:15,days:[
+  {n:"Einheit A · Kraftausdauer",f:"Hauptvolumen mit Standard-Liegestützen",ex:(M,w)=>[E("Standard-Liegestütze",[4,4,5,3][w],R(M,[.6,.65,.65,.5][w]),"75 s","RIR 2")]},
+  {n:"Einheit B · Variationen",f:"Andere Belastungswinkel und Schulterfokus",ex:(M,w)=>{const q=[.4,.45,.5,.35][w],s=[2,3,3,2][w];return[E("Weite Liegestütze",s,R(M,q),"60 s","RIR 2"),E("Enge Liegestütze",s,R(M,q),"60 s","RIR 2"),E("Pike-Liegestütze",s,R(M,q*.6),"60 s","RIR 2")]}},
+  {n:"Einheit C · EMOM",f:"Jede Minute ein Satz, Rest der Minute Pause",ex:(M,w)=>[E("EMOM",0,0,"Rest der Minute","RIR 3",{l:[8,10,12,6][w]+" Min. · je "+R(M,.4)+" Wdh. pro Minute",g:R(M,.4)})]}]},
+ spo:{name:"Sportler",freq:"4 Einheiten pro Woche (z. B. Mo/Di/Do/Sa)",def:32,days:[
+  {n:"Einheit A · Kraft",f:"Höhere Last durch erhöhte Füße",ex:(M,w)=>[E("Füße erhöht (Decline), optional Gewichtsweste",[4,5,5,3][w],R(M,[.3,.3,.35,.25][w]),"2 min","RIR 1–2")]},
+  {n:"Einheit B · Volumen",f:"Standard-Liegestütze mit hohem Volumen",ex:(M,w)=>[E("Standard-Liegestütze",[4,5,5,3][w],R(M,[.65,.65,.7,.5][w]),"75 s","RIR 1–2")]},
+  {n:"Einheit C · Power",f:"Schnellkraft, Qualität vor Ermüdung",ex:(M,w)=>[E("Explosive Liegestütze (Hände heben ab, wenn möglich)",[5,6,6,3][w],"3–5","2 min","maximal schnell, nicht bis zum Versagen")]},
+  {n:"Einheit D · Dichte",f:"Möglichst viele saubere Wdh. in begrenzter Zeit",ex:(M,w)=>[E("Dichte-Block",0,0,"nach Bedarf","RIR 2",{l:[10,12,14,8][w]+" Min.: Sätze à "+R(M,.5)+" Wdh., Pausen nach Bedarf",g:R(M,.5)})]}]},
+ pro:{name:"Profi",freq:"5 Einheiten pro Woche (mit mind. 1 freien Tag)",def:50,days:[
+  {n:"Einheit A · Maximalkraft",f:"Schwere einarmig-nahe Varianten",ex:(M,w)=>[E("Archer-Liegestütze oder Gewichtsweste (ca. 5–15 % Körpergewicht)",[5,5,6,3][w],"3–5 je Seite","2–3 min","RIR 1")]},
+  {n:"Einheit B · Volumen",f:"Kontrolliertes Tempo, hohes Volumen",ex:(M,w)=>[E("Standard-Liegestütze, Tempo 3 s ab, 1 s oben",[5,6,6,3][w],R(M,[.55,.6,.6,.45][w]),"60 s","RIR 1")]},
+  {n:"Einheit C · Cluster",f:"Viele Wiederholungen bei hoher Qualität",ex:(M,w)=>[E("Cluster-Sätze (3 Mini-Sätze, 15–20 s Pause dazwischen)",[4,4,5,3][w],R(M,.25)+" je Mini-Satz","2–3 min","RIR 1–2",{g:R(M,.25)})]},
+  {n:"Einheit D · Power",f:"Schnellkraft",ex:(M,w)=>[E("Klatsch- oder Plyo-Liegestütze",[6,6,8,4][w],"4–6","2 min","explosiv, nicht bis zum Versagen")]},
+  {n:"Einheit E · Skill und Schulter",f:"Schulterstabilität und Körperspannung",ex:(M,w)=>[E("Pseudo-Planche-Liegestütze",[4,4,5,3][w],R(M,[.2,.25,.25,.2][w]),"90 s","RIR 2"),E("Schulterblatt-Liegestütze",3,10,"45 s","RIR 3")]}]}
+};
+Modules.register({id:"plan",kind:"feature",name:"Trainingsplan",desc:"4-Wochen-Periodisierung für vier Niveaus, abgeleitet aus dem Max-Test",
+  get M(){return Store.get("plan_max",null)},
+  auto(M){return M===null||M<10?"beg":M<25?"trn":M<45?"spo":"pro"},
+  init(){
+    this.wk=Store.get("plan_wk",0);Bus.on("plandone",()=>this.markDone());$("#lvl").value=Store.get("plan_lvl","auto");
+    $("#lvl").onchange=e=>{Store.set("plan_lvl",e.target.value);this.render()};
+    $("#maxSave").onclick=()=>{const n=parseInt($("#maxIn").value,10);if(!(n>=0&&n<=300)){toast("Bitte eine Zahl von 0 bis 300 eingeben.");return}Store.set("plan_max",n);this.render();toast("Maximum gespeichert.")};
+    $("#maxTest").onclick=()=>{if(App.state!=="idle"){toast("Beende erst das laufende Training.");return}setTM("free");App.test=true;$("nav button[data-t=train]").click();$("#sub").textContent="Max-Test bereit. Tippe Start.";toast("Max-Test: so viele saubere Wiederholungen wie möglich, Stopp bei Technikverlust.")};
+    Bus.on("maxtest",n=>{Store.set("plan_max",n);this.render();$("nav button[data-t=plan]").click();toast("Neues Maximum: "+n+" Wiederholungen")});
+    $("#wkSeg").onclick=e=>{const v=e.target.dataset.w;if(v!==undefined){this.wk=+v;Store.set("plan_wk",this.wk);this.render()}};
+    $("#planOut").onclick=e=>{const g=e.target.dataset.g;if(g){Cfg.set("goal",+g);Settings.render();$("nav button[data-t=train]").click();toast("Ziel pro Satz: "+g+" Wiederholungen")}};
+    $("#planOut").onchange=e=>{const k=e.target.dataset.k;if(k){const d=Store.get("plan_done",{});d[k]=e.target.checked;Store.set("plan_done",d)}};
+    this.render();
+  },
+  cur(){const M=this.M,al=this.auto(M),sel=Store.get("plan_lvl","auto"),k=sel==="auto"?al:sel,P=PLAN[k];return{k,P,base:M===null?adj(P.def):Math.max(M,1),w:this.wk}},
+  day(){const v=parseInt($("#daySel").value,10);return isNaN(v)?0:v},
+  steps(){const{P,base,w}=this.cur(),d=P.days[Math.min(this.day(),P.days.length-1)],out=[];
+    d.ex(base,w).forEach(e=>{const n=e.s||1,num=!e.l&&(typeof e.r==="number"||/^\d+(–\d+)?$/.test(String(e.r))),goal=num?+String(e.r).match(/\d+/g).pop():(e.g!==undefined?e.g:null);
+      for(let i=1;i<=n;i++)out.push({t:e.t,i,n,txt:e.l||String(e.r),goal,auto:num,rest:secs(e.p)})});return out},
+  markDone(){const{k,w}=this.cur(),d=Store.get("plan_done",{});d[k+"-"+w+"-"+this.day()]=true;Store.set("plan_done",d);this.render()},
+  render(){
+    Bus.emit("planchange");
+    const M=this.M,al=this.auto(M),sel=Store.get("plan_lvl","auto"),k=sel==="auto"?al:sel,P=PLAN[k],base=M===null?adj(P.def):Math.max(M,1),w=this.wk,done=Store.get("plan_done",{});
+    $("#planMax").textContent="Max: "+(M===null?"–":M);if(M!==null)$("#maxIn").value=M;
+    $("#lvlHint").textContent=M===null?"Ohne Max-Test: Richtwerte für "+P.name:"Aus deinem Maximum ergibt sich: "+PLAN[al].name;
+    $("#wkSeg").innerHTML=[0,1,2,3].map(i=>`<button data-w="${i}" class="${i===w?"on":""}">Woche ${i+1}</button>`).join("");
+    $("#planOut").innerHTML=`<p class="mu" style="margin:0 4px 10px"><b>${P.name}</b> · ${["Woche 1: Einstieg","Woche 2: Steigerung","Woche 3: Höhepunkt","Woche 4: Entlastung (Deload)"][w]}<br>${P.freq}</p>`+
+      P.days.map((d,i)=>{const key=k+"-"+w+"-"+i;return`<div class="card"><div class="row" style="justify-content:space-between"><b>${d.n}</b><label class="mu"><input type="checkbox" data-k="${key}" ${done[key]?"checked":""}> erledigt</label></div><div class="mu">${d.f}</div>`+
+      d.ex(base,w).map(e=>{const g=e.g!==undefined?e.g:typeof e.r==="number"?e.r:null;return`<div class="ex"><b>${e.t}</b><div class="mu">${e.l||e.s+" × "+e.r} · Pause ${e.p} · ${e.i}${e.note?"<br>"+e.note:""}</div>${g?`<button class="chip" data-g="${g}">Ziel ${g} setzen</button>`:""}</div>`}).join("")+"</div>"}).join("");
+  }
+});
+
+/* ---------- Modul: Verlauf ---------- */
+Modules.register({id:"history",kind:"feature",name:"Verlauf",desc:"Speichert Trainings lokal im Browser",
+  init(){
+    Bus.on("session",s=>{const l=Store.get("hist",[]);l.unshift(s);Store.set("hist",l.slice(0,200));this.render()});
+    $("#clr").onclick=()=>{if($("#clr").dataset.s){Store.set("hist",[]);this.render();$("#clr").textContent="Verlauf löschen";delete $("#clr").dataset.s}else{$("#clr").dataset.s=1;$("#clr").textContent="Wirklich alles löschen? Nochmal tippen"}};
+    this.render();
+  },
+  render(){
+    const l=Store.get("hist",[]);$("#total").textContent=l.reduce((a,s)=>a+s.reps,0)+" gesamt · Rekord "+Math.max(0,...l.map(s=>s.reps));
+    $("#histList").innerHTML=l.length?l.slice(0,50).map(s=>`<div class="item"><div><b>${s.reps}</b> <span class="mu">Wdh. · ${fmt(s.dur)} · ${s.mode==="cam"?"Kamera":"Touch"}${s.sets>1?" · "+s.sets+" Sätze":""}</span><div class="mu">${new Date(s.d).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"})}</div></div><div class="mu" style="text-align:right">${s.hrAvg?"Ø "+s.hrAvg+" bpm<br>max "+s.hrMax:""}</div></div>`).join(""):'<span class="mu">Noch keine Trainings.</span>';
+  }
+});
+
+/* ---------- Modul: Körperdaten ---------- */
+Modules.register({id:"body",kind:"feature",name:"Körperdaten",desc:"BMI automatisch, Taille/Größe, Verlauf, Anpassung der Plan-Richtwerte",
+  init(){const d=Store.get("body",{});$("#bSex").value=d.sex||"";["H","W","C","A","T"].forEach(k=>{if(d[k])$("#b"+k).value=d[k];$("#b"+k).oninput=()=>this.show()});
+    $("#bSex").onchange=()=>this.show();$("#bSave").onclick=()=>this.save();this.show()},
+  read(){const g=k=>{const v=parseFloat(String($("#b"+k).value).replace(",","."));return v>0?v:null};return{sex:$("#bSex").value,H:g("H"),W:g("W"),C:g("C"),A:g("A"),T:g("T")}},
+  show(){const d=this.read(),f=n=>n.toLocaleString("de-DE",{maximumFractionDigits:1}),o=[],b=d.H&&d.W?d.W/((d.H/100)**2):null;
+    if(b)o.push("<b>BMI "+f(b)+"</b> ("+(b<18.5?"Untergewicht":b<25?"Normalgewicht":b<30?"Übergewicht":"Adipositas")+", WHO-Einteilung für Erwachsene)");
+    if(d.T&&d.H)o.push("Taille/Größe: "+f(d.T/d.H));
+    if(d.W)o.push("Im Standard-Liegestütz bewegst du etwa 64 % deines Gewichts (≈ "+f(d.W*.64)+" kg). Gewichtsweste mit 5 bis 15 %: "+f(d.W*.05)+" bis "+f(d.W*.15)+" kg.");
+    const ks=[["Gewicht","W","kg"],["Brust","C","cm"],["Oberarm","A","cm"],["Taille","T","cm"]],pv=Store.get("body_hist",[]).find(e=>ks.some(([n,k])=>d[k]&&e[k]&&e[k]!==d[k]));
+    if(pv){const dl=ks.filter(([n,k])=>d[k]&&pv[k]&&d[k]!==pv[k]).map(([n,k,u])=>n+" "+(d[k]>pv[k]?"+":"")+f(d[k]-pv[k])+" "+u);o.push("Seit "+new Date(pv.d).toLocaleDateString("de-DE")+": "+dl.join(", "))}
+    o.push("Der BMI ist nur ein grober Richtwert und passt nicht für Kinder, Jugendliche, Schwangere oder sehr muskulöse Personen.");
+    $("#bOut").innerHTML=o.map(t=>'<p style="margin:6px 0">'+t+"</p>").join("")},
+  save(){const d=this.read();Store.set("body",d);const h=Store.get("body_hist",[]);h.unshift(Object.assign({d:Date.now()},d));Store.set("body_hist",h.slice(0,50));
+    const pm=PM();pm&&pm.render();toast("Angaben gespeichert.");this.show()}
+});
+
+/* ---------- Modul: Coach, Medaillen, Punkte ---------- */
+const TIERS=["Bronze","Silber","Gold","Platin"],TI=["🥉","🥈","🥇","💎"],TP=[50,100,200,400];
+const RANKS=[["Einsteiger",0],["Aktiv",200],["Fortgeschritten",600],["Stark",1500],["Elite",3500],["Legende",8000]];
+const MEDALS=[
+ {id:"set",n:"Satz-Meister",d:"Wdh. in einem Satz",v:c=>c.bestSet,t:[10,25,50,100]},
+ {id:"tot",n:"Gesamtmenge",d:"Wdh. insgesamt",v:c=>c.total,t:[100,500,2000,10000]},
+ {id:"str",n:"Serie",d:"Tage in Folge",v:c=>c.streak,t:[3,7,14,30]},
+ {id:"ses",n:"Trainingsfleiß",d:"Trainings gespeichert",v:c=>c.sessions,t:[1,10,30,100]},
+ {id:"plan",n:"Planerfüller",d:"Planeinheiten",v:c=>c.plans,t:[1,5,15,40]},
+ {id:"day",n:"Zielstrebig",d:"Tagesziele",v:c=>c.dayN,t:[1,5,15,40]},
+ {id:"max",n:"Maximum",d:"Max-Test-Wiederholungen",v:c=>c.max,t:[10,25,50,100]}];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const CUE={form:["Körper vom Kopf bis zu den Fersen gerade.","Ellenbogen etwa 45 Grad zum Rumpf.","Spanne Bauch und Gesäß an.","Schultern weg von den Ohren.","Hände unter den Schultern."],
+ breath:["Atme beim Absenken ein und beim Hochdrücken aus.","Gleichmäßig atmen, nicht die Luft anhalten."],
+ push:{calm:["Ruhig und kontrolliert.","Gleichmäßiges Tempo.","Gut so."],mot:["Los, du schaffst das!","Stark, weiter so!","Jede Wiederholung zählt!"],strict:["Konzentration! Saubere Technik!","Nicht nachlassen!","Keine halben Wiederholungen!"]}};
+Modules.register({id:"coach",kind:"feature",name:"Coach, Medaillen und Punkte",desc:"Regelbasiertes Feedback, Sprach-Coach, Tagesziel, Medaillen mit Punktesystem",
+  say(t,f){if(!f&&!Cfg.get("coach"))return;toast(t);if(Cfg.get("cvoice"))speak(t,true)},
+  vc(t){if(Cfg.get("vcoach")!=="off")speak(t,true)},
+  flag(k,fn){const f=Store.get("flags",{});fn(f);Store.set("flags",f)},
+  ctx(){const h=Store.get("hist",[]),f=Store.get("flags",{}),days=[...new Set(h.map(s=>new Date(s.d).toDateString()))];let streak=0;const d=new Date();
+    if(!days.includes(d.toDateString()))d.setDate(d.getDate()-1);while(days.includes(d.toDateString())){streak++;d.setDate(d.getDate()-1)}
+    return{sessions:h.length,total:h.reduce((a,s)=>a+s.reps,0),bestSet:Math.max(0,...h.map(s=>s.best||s.reps)),streak,plans:f.plans||0,dayN:f.dayN||0,max:Math.max(f.lastMax||0,Store.get("plan_max",0)||0)}},
+  points(){const c=this.ctx(),got=Store.get("medals",{});let p=c.total+10*c.sessions+25*c.plans+30*c.dayN;MEDALS.forEach(m=>{for(let i=0;i<(got[m.id]||0);i++)p+=TP[i]});return p},
+  check(silent){const c=this.ctx(),got=Store.get("medals",{});let n=0;
+    MEDALS.forEach(m=>{const v=m.v(c),t=m.t.filter(x=>v>=x).length,old=got[m.id]||0;
+      if(t>old){got[m.id]=t;if(!silent){let pts=0;for(let i=old;i<t;i++)pts+=TP[i];setTimeout(()=>{this.say("Medaille: "+m.n+" "+TIERS[t-1]+" "+TI[t-1]+" (+"+pts+" Punkte)",true);navigator.vibrate&&navigator.vibrate([80,40,80])},2800+n*3500);n++}}});
+    Store.set("medals",got);this.render()},
+  render(){const c=this.ctx(),got=Store.get("medals",{}),p=this.points();let ri=0;RANKS.forEach((r,i)=>{if(p>=r[1])ri=i});
+    const nx=RANKS[ri+1],pc=nx?(p-RANKS[ri][1])/(nx[1]-RANKS[ri][1]):1;
+    $("#badgeBox").innerHTML=`<h2 style="margin-top:0">Punkte und Medaillen</h2><div class="row" style="justify-content:space-between"><b style="font-size:30px">${p}</b><span class="mu">Rang: <b style="color:var(--tx)">${RANKS[ri][0]}</b></span></div><div class="bar" style="height:14px;margin:8px 0"><div class="fill" style="width:${Math.round(pc*100)}%"></div></div><div class="mu" style="margin-bottom:8px">${nx?"Noch "+(nx[1]-p)+" Punkte bis „"+nx[0]+"“":"Höchster Rang erreicht"}</div>`+
+      MEDALS.map(m=>{const t=got[m.id]||0,nt=m.t[t];return`<div class="item"><div><b style="font-size:15px">${t?TI[t-1]:"🔒"} ${m.n}${t?" · "+TIERS[t-1]:""}</b><div class="mu">${m.d}${nt?": nächste Stufe bei "+nt+" (jetzt "+m.v(c)+")":": alle Stufen erreicht"}</div></div></div>`}).join("")+
+      '<p class="mu" style="margin:10px 0 0">Punkte: 1 pro Wiederholung, +10 pro Training, +25 pro Planeinheit, +30 pro Tagesziel, dazu Bonus je Medaille (50/100/200/400).</p>'},
+  init(){
+    Bus.on("setstart",()=>{this.ts=[];this.warned=false;this.best=Math.max(0,...Store.get("hist",[]).map(s=>s.best||s.reps));
+      const m=Cfg.get("vcoach");if(m==="off")return;const st=App.tm==="plan"?App.steps[App.pi]:null;
+      this.vc((st?"Satz "+st.i+" von "+st.n+(st.goal?", "+st.goal+" Wiederholungen. ":". "):"")+(m==="active"?pick(CUE.form)+" ":"")+pick(CUE.push[Cfg.get("vstyle")]))});
+    Bus.on("reststart",()=>{if(Cfg.get("vcoach")!=="off")setTimeout(()=>this.vc(pick(Math.random()<.5?CUE.breath:CUE.form)),1200)});
+    Bus.on("rep",()=>{if(!App.running||App.test)return;const t=this.ts,n=App.reps;t.push(Date.now());
+      const st=App.tm==="plan"?App.steps[App.pi]:null,g=st?st.goal:Cfg.get("goal");
+      if(g&&n===g&&!st)this.say("Ziel erreicht! Stark!");
+      else if(g&&g>=6&&n===Math.ceil(g/2))this.say("Halbzeit, weiter so!");
+      else if(g&&g>=8&&g-n===3)this.say("Noch drei, zieh durch!");
+      else if(!this.warned&&n>=6){const a=(t[2]-t[0])/2,b=(t[n-1]-t[n-3])/2;if(b>a*1.6){this.warned=true;this.say("Dein Tempo sinkt. Halte die Körperspannung und atme gleichmäßig.")}}
+      else if(this.best>=5&&n===this.best+1)this.say("Neuer Satz-Rekord: "+n+" Wiederholungen!");
+      else if(Cfg.get("vcoach")==="active"&&n%5===0)this.vc(pick(CUE.push[Cfg.get("vstyle")]));
+      this.dayCheck()});
+    Bus.on("setdone",o=>{if(o.st&&o.st.goal)this.say(o.reps>=o.st.goal?"Satz geschafft!":"Gut gekämpft: "+o.reps+" von "+o.st.goal+".")});
+    Bus.on("session",s=>{const h=Store.get("hist",[]),prev=h[1];let m;
+      if(!prev)m="Starker Start: "+s.reps+" Wiederholungen.";else{const d=s.reps-prev.reps;m=d>0?"Stark: "+d+" mehr als beim letzten Mal.":d<0?"Etwas weniger als zuletzt. Erholung gehört zum Fortschritt.":"Genau wie zuletzt. Konstanz zahlt sich aus."}
+      const st=this.ctx().streak;if(st>=2)m+=" "+st+" Tage in Folge.";
+      this.dayCheck();this.check();const p=this.points(),d=p-Store.get("pts_last",p);Store.set("pts_last",p);m+=" +"+d+" Punkte.";setTimeout(()=>this.say(m),1500)});
+    Bus.on("plandone",()=>{this.flag("plans",f=>f.plans=(f.plans||0)+1);setTimeout(()=>this.say("Einheit abgeschlossen. Stark durchgezogen!"),800);this.check()});
+    Bus.on("maxtest",n=>{this.flag("max",f=>{f.lastMax=Math.max(f.lastMax||0,n)});this.say("Maximum: "+n+" Wiederholungen.",true);this.check()});
+    this.check(true);if(Store.get("pts_last",null)===null)Store.set("pts_last",this.points());
+  },
+  dayCheck(){const d=Cfg.get("day");if(!d)return;const tot=dayProg(),k=new Date().toDateString();
+    if(tot>=d&&Store.get("dayhit_d","")!==k){Store.set("dayhit_d",k);this.flag("day",f=>f.dayN=(f.dayN||0)+1);const r=Cfg.get("reward");this.say("Tagesziel geschafft!"+(r?" Deine Belohnung: "+r+".":""),true);this.check()}}
+});
+
+/* ---------- Modul: Backup und Import ---------- */
+Modules.register({id:"backup",kind:"feature",name:"Backup und Import",desc:"Daten als Text sichern und wiederherstellen",
+  init(){
+    $("#bkExp").onclick=async()=>{const o={app:"pushup",v:1,t:Date.now(),data:{}};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("pu_")&&k!=="pu_ack1")o.data[k]=localStorage.getItem(k)}}catch(e){}
+      const t=JSON.stringify(o);$("#bkTxt").value=t;try{await navigator.clipboard.writeText(t);toast("Backup kopiert. Bitte sicher aufbewahren.")}catch(e){$("#bkTxt").select();toast("Text markiert. Bitte manuell kopieren.")}};
+    const imp=t=>{try{const o=JSON.parse(t),ks=Object.keys(o.data||{}).filter(k=>k.startsWith("pu_")&&k!=="pu_ack1");if(o.app!=="pushup"||!ks.length)throw 0;
+      ks.forEach(k=>localStorage.setItem(k,o.data[k]));toast("Import erfolgreich. Lade neu …");setTimeout(()=>location.reload(),1200)}catch(e){toast("Ungültiges oder leeres Backup.")}};
+    $("#bkImp").onclick=()=>imp($("#bkTxt").value);
+    $("#bkFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(r.result);r.readAsText(f)};
+  }
+});
+
+/* ---------- Modulübersicht ---------- */
+$("#modList").innerHTML=Modules.list.map(m=>`<div class="item"><div><b style="font-size:15px">${m.name}</b><div class="mu">${m.desc}</div></div><span class="mu">${m.kind}</span></div>`).join("");
+Settings.render();
+</script>
+</body>
+</html>
